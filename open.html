@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Открыть AI Hub</title>
+<style>[hidden]{display:none!important}:root{color-scheme:light dark;--bg:#fff;--fg:#17181c;--mut:#6b6f7a}@media(prefers-color-scheme:dark){:root{--bg:#101114;--fg:#f1f2f5;--mut:#9ea3ae}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}
+main{max-width:420px;padding:24px;text-align:center}h1{font-size:22px;margin:0 0 12px}p{line-height:1.45}.mut{color:var(--mut);font-size:15px}
+.b{display:block;margin:12px 0;padding:14px;border:0;border-radius:12px;background:#7a5af8;color:#fff;font:inherit;text-decoration:none}.b.alt{background:#8884}</style></head>
+<body><main>
+<h1>AI Hub</h1>
+<p id="m">Открываю приложение…</p>
+<a id="go" class="b" href="#" hidden>Открыть AI Hub</a>
+<button id="cp" class="b alt" type="button" hidden>Скопировать токен</button>
+<p class="mut" id="hint" hidden>Если приложение не открылось: запустите AI Hub, затем нажмите «Скопировать токен» и вставьте его в приложении (Меню → Лицензия).</p>
+</main>
+<script>
+/* Страница-переходник. Токен лежит в адресе после знака # — эта часть никогда не отправляется на сервер, GitHub её не видит.
+   Страница ничего не хранит и никуда не отправляет токен: она только передаёт его приложению на этом же телефоне. */
+(function () {
+  var p = new URLSearchParams(location.hash.slice(1));
+  var t = p.get("t") || "";
+  var port = (p.get("p") || "8082").replace(/\D/g, "").slice(0, 5) || "8082";
+  var m = document.getElementById("m"), go = document.getElementById("go"), cp = document.getElementById("cp"), hint = document.getElementById("hint");
+  if (!/^[A-Za-z0-9_.-]{20,2048}$/.test(t)) { m.textContent = "В ссылке нет токена. Вернитесь в бота и нажмите кнопку ещё раз."; return; }
+  var local = "http://127.0.0.1:" + port + "/lic#t=" + t;
+  go.href = local; go.hidden = false; cp.hidden = false; hint.hidden = false;
+  cp.onclick = function () {
+    function ok() { cp.textContent = "Токен скопирован"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, function () { prompt("Скопируйте токен:", t); }); }
+    else { prompt("Скопируйте токен:", t); }
+  };
+  m.textContent = "Открываю AI Hub…";
+  setTimeout(function () { location.href = local; }, 600);
+})();
+</script></body></html>
